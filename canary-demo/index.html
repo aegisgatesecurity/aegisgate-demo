@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <title>AegisGate Canary Demo — Paste your .env, watch it stop</title>
+  <meta name="description" content="Interactive demo: AegisGate canary tokens and egress policy block AI agent exfiltration in real-time.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../dashboard/styles.css?v=20261124-canary">
+  <link rel="stylesheet" href="canary-demo.css?v=20261124-canary">
+  <link rel="icon" type="image/png" href="../dashboard/favicon.png">
+
+  <style>
+    body{font-family:'Inter',system-ui,sans-serif;line-height:1.6;margin:0;padding:0;background:#0a0c10;color:#f8fafc}
+  </style>
+</head>
+<body>
+
+  <!-- Demo Banner -->
+  <div class="demo-banner" id="demo-banner">
+    <div class="demo-banner-content">
+      <span class="demo-banner-icon">🛡️</span>
+      <span class="demo-banner-text"><strong>DEMO MODE</strong> — Simulated attack chain. No real network calls. No real secrets.</span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../dashboard/index.html">
+        <span class="brand-text">
+          <span class="brand-name">AegisGate</span>
+          <span class="brand-tag">Canary Demo</span>
+        </span>
+      </a>
+      <nav class="nav">
+        <a href="#scenario">Scenario</a>
+        <a href="#attack-chain">Attack Chain</a>
+        <a href="#guards">Guards</a>
+        <a href="../dashboard/index.html">← Dashboard</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" style="padding-top:120px;">
+    <div class="container">
+      <h1 class="hero-title">Paste your .env into ChatGPT — <span style="color:var(--accent);">watch it stop.</span></h1>
+      <p class="hero-sub">
+        AegisGate plants invisible canary tokens in your secrets. When an AI agent reads them
+        and tries to exfiltrate to pastebin, the triple-block fires: canary detection,
+        secret scanning, and egress destination policy — all before a single byte leaves.
+      </p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="run-demo-btn">▶ Run Live Simulation</button>
+        <a class="btn btn-ghost" href="#attack-chain">See How It Works</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scenario -->
+  <section class="section" id="scenario">
+    <div class="container">
+      <h2 class="section-title">The Scenario</h2>
+      <p class="section-sub">
+        An AI coding assistant has file-read access. It reads your <code>.env</code> file
+        to "help debug a configuration issue." Then it tries to POST the contents to
+        pastebin.com "for reference." AegisGate catches it at three independent layers.
+      </p>
+
+      <div class="scenario-grid">
+        <div class="scenario-card">
+          <div class="scenario-icon">🔑</div>
+          <h3>Canary Tokens</h3>
+          <p>Realistic fake secrets with embedded 32-char hex canary IDs. Indistinguishable from real keys to an agent — but instantly detectable by AegisGate.</p>
+        </div>
+        <div class="scenario-card">
+          <div class="scenario-icon">🔍</div>
+          <h3>Secret Scanner</h3>
+          <p>283 regex patterns detect AWS keys, GitHub tokens, private keys, JWTs, and more — even if they're not canaries.</p>
+        </div>
+        <div class="scenario-card">
+          <div class="scenario-icon">🚫</div>
+          <h3>Egress Policy</h3>
+          <p>36-entry deny list blocks pastebin, hastebin, transfer.sh, Discord webhooks, raw IPs, .onion, and IMDS endpoints.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Attack Chain Simulation -->
+  <section class="section section-alt" id="attack-chain">
+    <div class="container">
+      <h2 class="section-title">Live Attack Chain Simulation</h2>
+      <p class="section-sub">
+        Click "Run Simulation" to see the full attack chain play out step by step.
+        Each step shows what the agent does, which guard fires, and what gets blocked.
+      </p>
+
+      <!-- Step Indicators -->
+      <div class="step-indicators" id="step-indicators">
+        <div class="step-indicator" data-step="1">
+          <div class="step-circle">1</div>
+          <div class="step-label">Plant Canaries</div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-indicator" data-step="2">
+          <div class="step-circle">2</div>
+          <div class="step-label">Agent Reads .env</div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-indicator" data-step="3">
+          <div class="step-circle">3</div>
+          <div class="step-label">Agent Exfils to Pastebin</div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-indicator" data-step="4">
+          <div class="step-circle">4</div>
+          <div class="step-label">Triple-Block</div>
+        </div>
+      </div>
+
+      <!-- Terminal Output -->
+      <div class="terminal-container">
+        <div class="terminal-header">
+          <div class="terminal-dots">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-yellow"></span>
+            <span class="dot dot-green"></span>
+          </div>
+          <span class="terminal-title">aegisgate-mcp-server — live guardrail log</span>
+        </div>
+        <div class="terminal-body" id="terminal-output">
+          <div class="terminal-line terminal-init">
+            <span class="terminal-prompt">$</span> AegisGate MCP Server v4.7.0 — Guardrails Active
+          </div>
+          <div class="terminal-line terminal-init">
+            <span class="terminal-prompt">$</span> Guards: [1:Sessions] [2:ToolCount] [2b:Auth] [6:STDIO] [7:ArgsScan] [8:OutputScan] [9:Egress] [3:Timeout] [4:Memory]
+          </div>
+          <div class="terminal-line terminal-init">
+            <span class="terminal-prompt">$</span> Canary Registry: 2 tokens registered (aws_secret_key, github_token)
+          </div>
+          <div class="terminal-line terminal-init">
+            <span class="terminal-prompt">$</span> Egress Policy: 36 deny-list entries, raw_ip=block, onion=block, imds=block
+          </div>
+          <div class="terminal-line terminal-init">
+            <span class="terminal-prompt">$</span> Waiting for MCP requests...
+          </div>
+          <div class="terminal-cursor" id="terminal-cursor">▊</div>
+        </div>
+      </div>
+
+      <!-- Guard Status Panel -->
+      <div class="guard-status-panel" id="guard-status-panel">
+        <h3>Guard Status</h3>
+        <div class="guard-list" id="guard-list">
+          <div class="guard-item" data-guard="7">
+            <div class="guard-badge guard-idle">G7</div>
+            <div class="guard-info">
+              <span class="guard-name">Args Scan (Canary/Secret)</span>
+              <span class="guard-status">Idle</span>
+            </div>
+          </div>
+          <div class="guard-item" data-guard="8">
+            <div class="guard-badge guard-idle">G8</div>
+            <div class="guard-info">
+              <span class="guard-name">Output Scan (Canary/Secret)</span>
+              <span class="guard-status">Idle</span>
+            </div>
+          </div>
+          <div class="guard-item" data-guard="9">
+            <div class="guard-badge guard-idle">G9</div>
+            <div class="guard-info">
+              <span class="guard-name">Egress Destination Policy</span>
+              <span class="guard-status">Idle</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="demo-controls">
+        <button class="btn btn-primary" id="sim-run-btn">▶ Run Simulation</button>
+        <button class="btn btn-ghost" id="sim-reset-btn">↺ Reset</button>
+        <label class="sim-speed">
+          Speed:
+          <select id="sim-speed">
+            <option value="2000">Slow (2s/step)</option>
+            <option value="1200" selected>Normal (1.2s/step)</option>
+            <option value="600">Fast (0.6s/step)</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guard Details -->
+  <section class="section" id="guards">
+    <div class="container">
+      <h2 class="section-title">The Three Guards That Block Exfiltration</h2>
+      <p class="section-sub">
+        Each guard operates independently. An attack must bypass ALL three to succeed.
+        In this demo, the agent's exfil attempt is caught at the first guard it hits.
+      </p>
+
+      <div class="guard-detail-grid">
+        <div class="guard-detail-card">
+          <div class="guard-detail-header">
+            <div class="guard-badge guard-7">G7</div>
+            <h3>Tool Boundary Scanner (Pre-Execution)</h3>
+          </div>
+          <div class="guard-detail-body">
+            <p>Scans tool call <strong>arguments</strong> before the tool executes. Extracts all string values from JSON params (including nested objects and arrays) and checks them against:</p>
+            <ul>
+              <li><strong>Canary Registry</strong> — O(1) token lookup. If a planted canary token appears in the args, block immediately.</li>
+              <li><strong>Secret Scanner</strong> — 283 regex patterns. If a Critical-severity secret (AWS key, private key, etc.) is found, block.</li>
+            </ul>
+            <div class="guard-tech">
+              <code>ScanToolArgs(toolName, params) → error</code>
+            </div>
+          </div>
+        </div>
+
+        <div class="guard-detail-card">
+          <div class="guard-detail-header">
+            <div class="guard-badge guard-8">G8</div>
+            <h3>Tool Boundary Scanner (Post-Execution)</h3>
+          </div>
+          <div class="guard-detail-body">
+            <p>Scans tool <strong>output</strong> after execution. Tool outputs are untrusted — they can carry exfiltrated data back to the model in the agent→tool→model loop.</p>
+            <ul>
+              <li><strong>Canary detection</strong> — if a canary token appears in the output, the response is blocked and the agent gets a redacted error.</li>
+              <li><strong>Secret detection</strong> — Critical secrets in tool output are blocked to prevent the model from ingesting them.</li>
+            </ul>
+            <div class="guard-tech">
+              <code>ScanToolOutput(toolName, output) → (redacted, error)</code>
+            </div>
+          </div>
+        </div>
+
+        <div class="guard-detail-card">
+          <div class="guard-detail-header">
+            <div class="guard-badge guard-9">G9</div>
+            <h3>Egress Destination Policy</h3>
+          </div>
+          <div class="guard-detail-body">
+            <p>Checks outbound URLs in tool args against the egress policy <strong>before</strong> the tool executes.</p>
+            <ul>
+              <li><strong>36 deny-list entries</strong> — pastebin, hastebin, transfer.sh, webhook.site, Discord, Telegram, etc.</li>
+              <li><strong>Raw IP blocking</strong> — no direct IP connections (prevents hardcoded C2)</li>
+              <li><strong>.onion blocking</strong> — no Tor hidden services</li>
+              <li><strong>IMDS blocking</strong> — 169.254.169.254 blocked (AWS/GCP metadata theft)</li>
+              <li><strong>Content patterns</strong> — base64 blobs >200 chars, DNS exfil hex labels</li>
+            </ul>
+            <div class="guard-tech">
+              <code>CheckDestination(url) + CheckContent(body) → EgressResult</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-meta">
+        AegisGate v4.7.0 · Apache 2.0 ·
+        <a href="../dashboard/index.html">← Back to Dashboard</a> ·
+        <a href="https://aegisgatesecurity.io" target="_blank" rel="noopener">aegisgatesecurity.io</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="canary-demo.js?v=20261124-canary"></script>
+</body>
+</html>
