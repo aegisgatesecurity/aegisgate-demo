@@ -4,7 +4,7 @@
     "framework": "eu-ai-act",
     "regulation": "EU Regulation 2024/1689",
     "scan_timestamp": "2026-10-22T13:00:00Z",
-    "scanner_version": "v4.7.0",
+    "scanner_version": "v6.0.0",
     "ai_system_classification": "high-risk (Annex III, Category 1: Biometric identification)",
     "deployment_market": "EU",
     "total_controls": 82,
@@ -13,7 +13,7 @@
     "failing": 3,
     "overall_compliance_score": 0.89,
     "summary": "HIGH RISK system. 73/82 controls passing. 6 warnings (manual review required). 3 failing controls (must remediate before deployment).",
-    "platform_version": "4.7.0"
+    "platform_version": "6.0.0"
   },
   "categories": {
     "article_5_prohibited_practices": {

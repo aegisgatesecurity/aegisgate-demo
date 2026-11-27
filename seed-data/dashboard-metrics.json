@@ -2,7 +2,7 @@
   "metadata": {
     "data_source": "synthetic",
     "note": "This is MOCK data for the AegisGate demo. Not real production metrics. Generated for visualization purposes only.",
-    "platform_version": "4.7.0",
+    "platform_version": "6.0.0",
     "time_range": "Last 24 hours",
     "timezone": "UTC",
     "interval_minutes": 60
